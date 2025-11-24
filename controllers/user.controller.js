@@ -1,49 +1,105 @@
-const User = require('../models/user.model'); // memanggil model
+import User from "../models/user.model.js";
 
-// GET semua user
-exports.getAllUsers = (req, res) => {
-  User.getAll((err, results) => { // ambil dari models
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results);
+// Get all users
+export const getAllUsers = (req, res) => {
+  User.getAll((err, results) => {
+    if (err) {
+      return res.status(500).json({ 
+        message: "Error retrieving users", 
+        error: err.message 
+      });
+    }
+    res.json({
+      message: "Success",
+      data: results
+    });
   });
 };
 
-// GET user by ID
-exports.getUserById = (req, res) => {
-    const { id } = req.params;
-    User.getByid(id, (err, results) => {
-        if (err) return res.status(500).json({ error: err.message});
-        if (results.length === 0) return res.status(404).json({ message: 'User tidak ditemukan' });
-        res.json(results[0]);
+// Get user by ID
+export const getUserById = (req, res) => {
+  const id = req.params.id;
+  User.getById(id, (err, result) => {
+    if (err) {
+      return res.status(404).json({ 
+        message: "User not found", 
+        error: err.message 
+      });
+    }
+    res.json({
+      message: "Success",
+      data: result
     });
-};
-
-// POST user baru
-exports.createUser = (req, res) => {
-    const data = req.body;
-    User.create(data, (err, results) => {
-        if (err) return res.status(500).json({ error: err.message});
-        res.status(201).json({ id: results.insertId, ...data});
-    });
-};
-
-// PUT update user
-exports.updateUser = (req, res) => {
-  const { id } = req.params;
-  const data = req.body;
-  User.update(id, data, (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    if (result.affectedRows === 0) return res.status(404).json({ message: 'User tidak ditemukan' });
-    res.json({ message: 'User berhasil diupdate' });
   });
 };
 
-// DELETE user
-exports.deleteUser = (req, res) => {
-  const { id } = req.params;
+// Create new user
+export const createUser = (req, res) => {
+  const { name, email, password } = req.body;
+  
+  if (!name || !email) {
+    return res.status(400).json({ 
+      message: "Name and email are required" 
+    });
+  }
+
+  const newUser = { name, email, password };
+  
+  User.create(newUser, (err, result) => {
+    if (err) {
+      return res.status(500).json({ 
+        message: "Error creating user", 
+        error: err.message 
+      });
+    }
+    res.status(201).json({
+      message: "User created successfully",
+      data: result
+    });
+  });
+};
+
+// Update user
+export const updateUser = (req, res) => {
+  const id = req.params.id;
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ 
+      message: "Name and email are required" 
+    });
+  }
+
+  const updatedUser = { name, email };
+
+  User.update(id, updatedUser, (err, result) => {
+    if (err) {
+      return res.status(404).json({ 
+        message: "User not found", 
+        error: err.message 
+      });
+    }
+    res.json({
+      message: "User updated successfully",
+      data: result
+    });
+  });
+};
+
+// Delete user
+export const deleteUser = (req, res) => {
+  const id = req.params.id;
+
   User.delete(id, (err, result) => {
-    if (err) return res.status(500).json({ error: err.message});
-    if (result.affectedRows === 0) return res.status(404).json({ message: 'User tidak ditemukan' });
-    res.json({ message: 'User berhasil dihapus' });
+    if (err) {
+      return res.status(404).json({ 
+        message: "User not found", 
+        error: err.message 
+      });
+    }
+    res.json({
+      message: "User deleted successfully",
+      data: result
+    });
   });
 };

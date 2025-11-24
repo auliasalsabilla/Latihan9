@@ -1,20 +1,18 @@
-const mysql = require('mysql2');
+import mysql from "mysql2";
 
-// Konfigurasi koneksi database
 const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: '', // sesuaikan password MySQL kamu
-  database: 'dbpraktikum8'
+  host: "localhost",
+  user: "root",
+  password: "", // sesuaikan dengan password MySQL kamu
+  database: "dbpraktikum8" // sesuaikan dengan nama database kamu
 });
 
-// Coba koneksi
-db.connect(err => {
+db.connect((err) => {
   if (err) {
-    console.error('Koneksi database gagal:', err);
-  } else {
-    console.log('Terhubung ke database MySQL');
+    console.error("Database connection failed:", err);
+    return;
   }
+  console.log("Connected to MySQL database");
 });
 
-module.exports = db;
+export default db;
