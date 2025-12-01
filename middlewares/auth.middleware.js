@@ -1,20 +1,29 @@
+import jwt from 'jsonwebtoken';
+import User from '../models/user.model.js';
+
 export const authBearer = (req, res, next) => {
-    const authHeader = req.headers.authorization;
+    const header = req.headers.authorization;
 
-    if (!authHeader) {
-        return res.status(401).json({ message: "No authorization header" });
+    if (!header || !header.startsWith("Bearer ")) {
+        return res.status(401).json({ message: "Unauthorized" });
     }
 
-    if (!authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({ message: "Bearer token required" });
+    const token = header.split(" ")[1];
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Optional: cek user masih ada
+        User.getById(decoded.id, (err, results) => {
+            if (err) return res.status(500).json({ message: err.message });
+            if (results.length === 0) {
+                return res.status(401).json({ message: "Invalid token user" });
+            }
+
+            req.user = results[0];
+            next();
+        });
+    } catch (err) {
+        return res.status(401).json({ message: "Invalid token" });
     }
-
-    const token = authHeader.split(" ")[1];
-    const VALID_TOKEN = "12345TOKENRAHASIA";
-
-    if (token !== VALID_TOKEN) {
-        return res.status(403).json({ message: "Invalid token" });
-    }
-
-    next();
 };
